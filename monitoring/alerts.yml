@@ -1,0 +1,22 @@
+groups:
+  - name: kafka
+    rules:
+      - alert: ConsumerLagHigh
+        expr: sum by (consumergroup, topic) (kafka_consumergroup_lag) > 100
+        for: 1m
+        labels: {severity: warning}
+      - alert: BrokerDown
+        expr: kafka_brokers < 3
+        for: 30s
+        labels: {severity: critical}
+      - alert: UnderReplicatedPartitions
+        expr: sum(kafka_topic_partition_under_replicated_partition) > 0
+        for: 1m
+        labels: {severity: critical}
+      - alert: MessageInDLQ
+        expr: sum(delta(kafka_topic_partition_current_offset{topic="orders.dlq"}[5m])) > 0
+        labels: {severity: warning}
+      - alert: KafkaExporterDown
+        expr: up{job="kafka"} == 0
+        for: 1m
+        labels: {severity: critical}
