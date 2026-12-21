@@ -6,3 +6,5 @@ alerting:
 scrape_configs:
   - job_name: kafka
     static_configs: [{targets: ["kafka-exporter:9308"]}]
+  - job_name: kafka-disk
+    static_configs: [{targets: ["disk-exporter:9400"]}]

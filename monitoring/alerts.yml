@@ -20,3 +20,7 @@ groups:
         expr: up{job="kafka"} == 0
         for: 1m
         labels: {severity: critical}
+      - alert: BrokerDiskHigh
+        expr: kafka_log_dir_bytes > 167772160
+        for: 30s
+        labels: {severity: critical}
