@@ -96,6 +96,21 @@ services:
       kafka2: {condition: service_healthy}
       kafka3: {condition: service_healthy}
 
+  payment-worker:
+    build: ./services/payment-worker
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: orders
+      PGUSER: app
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PROCESS_MS: ${PROCESS_MS:-0}
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+
 volumes:
   kafka1-data:
   kafka2-data:

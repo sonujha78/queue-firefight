@@ -11,3 +11,8 @@ CREATE TABLE IF NOT EXISTS outbox (
   payload JSONB NOT NULL,
   published_at TIMESTAMPTZ
 );
+CREATE TABLE IF NOT EXISTS payments (
+  order_id UUID PRIMARY KEY REFERENCES orders(id),
+  amount_paise BIGINT NOT NULL CHECK (amount_paise > 0),
+  paid_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
