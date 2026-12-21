@@ -21,6 +21,8 @@ def send(topic, key, value, headers=None):
         raise RuntimeError(f"delivery to {topic} failed: {errors}")
 
 def pay(conn, event):
+    conn.execute("INSERT INTO gateway_charges (order_id, amount_paise) VALUES (%s, %s) ON CONFLICT (order_id) WHERE NOT refunded DO NOTHING",
+                 (event["order_id"], event["amount_paise"]))  # money leaves here
     time.sleep(int(os.getenv("PROCESS_MS", "0")) / 1000)
     with conn.transaction():
         new = conn.execute(
