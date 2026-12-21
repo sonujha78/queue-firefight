@@ -42,6 +42,13 @@ with psycopg.connect(autocommit=True) as conn:
             continue
         try:
             event = json.loads(msg.value())
+        except Exception as e:  # unreadable message, retrying cannot help
+            print(f"unreadable partition={msg.partition()} offset={msg.offset()} "
+                  f"-> orders.dlq: {type(e).__name__}", flush=True)
+            send("orders.dlq", msg.key(), msg.value(), [("error", str(e)[:200])])
+            consumer.commit(message=msg, asynchronous=False)
+            continue
+        try:
             pay(conn, event)
             send("orders.confirmed", msg.key(), msg.value())
         except (ValueError, KeyError, TypeError,
