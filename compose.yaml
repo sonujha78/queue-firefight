@@ -111,6 +111,20 @@ services:
       kafka2: {condition: service_healthy}
       kafka3: {condition: service_healthy}
 
+  notification-worker:
+    build: ./services/notification-worker
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: orders
+      PGUSER: app
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+
 volumes:
   kafka1-data:
   kafka2-data:

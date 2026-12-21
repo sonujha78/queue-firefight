@@ -16,3 +16,7 @@ CREATE TABLE IF NOT EXISTS payments (
   amount_paise BIGINT NOT NULL CHECK (amount_paise > 0),
   paid_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS notifications (
+  order_id UUID PRIMARY KEY REFERENCES orders(id),
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
