@@ -105,6 +105,7 @@ services:
       PGUSER: app
       PGPASSWORD: ${POSTGRES_PASSWORD}
       PROCESS_MS: ${PROCESS_MS:-0}
+      MAX_POLL_MS: ${MAX_POLL_MS:-300000}
     depends_on:
       postgres: {condition: service_healthy}
       kafka1: {condition: service_healthy}

@@ -1,12 +1,14 @@
 import json, os, time
 import psycopg
-from confluent_kafka import Consumer, Producer
+from confluent_kafka import Consumer, KafkaException, Producer
 
 BROKERS = "kafka1:19092,kafka2:19092,kafka3:19092"
 consumer = Consumer({
     "bootstrap.servers": BROKERS,
     "group.id": "payment-workers",
     "enable.auto.commit": False,
+    "session.timeout.ms": 10000,
+    "max.poll.interval.ms": int(os.getenv("MAX_POLL_MS", "300000")),
     "auto.offset.reset": "earliest",
     "partition.assignment.strategy": "cooperative-sticky",
 })
@@ -61,4 +63,7 @@ with psycopg.connect(autocommit=True) as conn:
             time.sleep(1)
             send(topic, msg.key(), msg.value(),
                  [("attempt", str(attempt)), ("error", str(e)[:200])])
-        consumer.commit(message=msg, asynchronous=False)  # only after the work is done
+        try:
+            consumer.commit(message=msg, asynchronous=False)  # only after the work is done
+        except KafkaException as e:  # lost the partition; redelivery is safe (idempotent)
+            print(f"commit failed, will be redelivered: {e}", flush=True)
