@@ -22,7 +22,7 @@ def publish_batch(conn):
             "ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED"
         ).fetchall()
         for _, payload in rows:
-            producer.produce("orders.placed", key=payload["customer_id"],
+            producer.produce("orders.placed", key=payload["order_id"],
                              value=json.dumps(payload), on_delivery=delivered)
         if producer.flush(15) or errors:
             raise RuntimeError(f"Kafka delivery failed: {errors}")
