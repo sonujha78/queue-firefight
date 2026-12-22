@@ -98,6 +98,7 @@ services:
 
   payment-worker:
     build: ./services/payment-worker
+    image: queue-firefight-payment-worker:${PAYMENT_TAG:-v1}
     restart: unless-stopped
     environment:
       PGHOST: postgres
