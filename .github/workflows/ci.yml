@@ -40,9 +40,7 @@ jobs:
       - name: Build image
         run: docker build -t ${{ matrix.service }}:ci services/${{ matrix.service }}
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ matrix.service }}:ci
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.58.1 image --severity CRITICAL --ignore-unfixed \
+            --exit-code 1 ${{ matrix.service }}:ci
