@@ -1,0 +1,38 @@
+---
+- name: Check this host and start the platform
+  hosts: localhost
+  gather_facts: true
+  vars:
+    project_dir: "{{ playbook_dir }}/../.."
+  tasks:
+    - name: Check that the Docker daemon is running
+      ansible.builtin.command: docker info --format '{% raw %}{{.ServerVersion}}{% endraw %}'
+      changed_when: false
+
+    - name: Check that Docker Compose is installed
+      ansible.builtin.command: docker compose version
+      changed_when: false
+
+    - name: Check that at least 8 GB of RAM is available
+      ansible.builtin.assert:
+        that: ansible_facts.memtotal_mb >= 8000
+        fail_msg: The platform needs at least 8 GB of RAM
+
+    - name: Check that at least 5 GB of disk is free
+      ansible.builtin.assert:
+        that: (ansible_facts.mounts | selectattr('mount', 'equalto', '/') | first).size_available > 5000000000
+        fail_msg: Less than 5 GB free on /
+
+    - name: Create .env with random passwords if it does not exist
+      ansible.builtin.shell: |
+        printf 'POSTGRES_PASSWORD=%s\nGRAFANA_PASSWORD=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 8)" > .env
+      args:
+        chdir: "{{ project_dir }}"
+        creates: "{{ project_dir }}/.env"
+
+    - name: Start the platform
+      ansible.builtin.command: docker compose up -d
+      args:
+        chdir: "{{ project_dir }}"
+      register: compose_up
+      changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
